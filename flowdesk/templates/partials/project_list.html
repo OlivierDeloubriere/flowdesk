@@ -1,0 +1,17 @@
+<div id="project-list">
+    {% if projects %}
+    <table>
+        <thead><tr><th>Name</th><th>Description</th></tr></thead>
+        <tbody>
+        {% for project in projects %}
+        <tr>
+            <td><a href="/tasks/?project_id={{ project.id }}">{{ project.name }}</a></td>
+            <td>{{ project.description }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No projects yet. Create one above.</p>
+    {% endif %}
+</div>

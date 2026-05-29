@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Tasks</h1>
+<div class="grid">
+    {% for status in Status %}
+    <div>
+        <h3>{{ status.value.replace("_", " ").title() }}</h3>
+        {% for task in tasks if task.status == status %}
+        <article>
+            <strong>{{ task.title }}</strong>
+            {% if task.owner %}<small> — {{ task.owner }}</small>{% endif %}
+            <form hx-patch="/tasks/{{ task.id }}/status" hx-target="#task-board" hx-swap="outerHTML">
+                <select name="status" onchange="this.form.requestSubmit()">
+                    {% for s in Status %}
+                    <option value="{{ s.value }}" {% if s == task.status %}selected{% endif %}>
+                        {{ s.value.replace("_", " ").title() }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </article>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
