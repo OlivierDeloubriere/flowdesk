@@ -12,10 +12,11 @@ templates = Jinja2Templates(directory="flowdesk/templates")
 @router.get("/", response_class=HTMLResponse)
 async def list_tasks(request: Request, project_id: int | None = None) -> HTMLResponse:
     with get_session() as session:
-        query = session.query(Task)
+        from sqlmodel import select
+        statement = select(Task)
         if project_id:
-            query = query.filter(Task.project_id == project_id)
-        tasks = query.all()
+            statement = statement.where(Task.project_id == project_id)
+        tasks = session.exec(statement).all()
     return templates.TemplateResponse(request, "tasks.html", {"tasks": tasks, "Status": Status})
 
 

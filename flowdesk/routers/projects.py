@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
-
+from sqlmodel import select
 from flowdesk.database import get_session
 from flowdesk.models import Project
 
@@ -12,7 +12,7 @@ templates = Jinja2Templates(directory="flowdesk/templates")
 @router.get("/", response_class=HTMLResponse)
 async def list_projects(request: Request) -> HTMLResponse:
     with get_session() as session:
-        projects = session.query(Project).all()
+        projects = session.exec(select(Project)).all()
     return templates.TemplateResponse(request, "projects.html", {"projects": projects})
 
 
@@ -27,5 +27,5 @@ async def create_project(request: Request) -> HTMLResponse:
         session.add(project)
         session.commit()
         session.refresh(project)
-        projects = session.query(Project).all()
+        projects = session.exec(select(Project)).all()
     return templates.TemplateResponse(request, "projects.html", {"projects": projects})
