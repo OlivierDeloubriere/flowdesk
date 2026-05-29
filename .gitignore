@@ -22,3 +22,8 @@ Thumbs.db
 
 # Local config
 .local/
+
+*.pyc
+flowdesk.db
+.mypy_cache/
+.ruff_cache/

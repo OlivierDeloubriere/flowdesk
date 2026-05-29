@@ -16,9 +16,7 @@ async def list_tasks(request: Request, project_id: int | None = None) -> HTMLRes
         if project_id:
             query = query.filter(Task.project_id == project_id)
         tasks = query.all()
-    return templates.TemplateResponse(
-        "tasks.html", {"request": request, "tasks": tasks, "Status": Status}
-    )
+    return templates.TemplateResponse(request, "tasks.html", {"tasks": tasks, "Status": Status})
 
 
 @router.post("/", response_class=HTMLResponse)
@@ -35,7 +33,7 @@ async def create_task(request: Request) -> HTMLResponse:
         session.commit()
         tasks = session.query(Task).all()
     return templates.TemplateResponse(
-        "partials/task_list.html", {"request": request, "tasks": tasks, "Status": Status}
+        request, "partials/task_list.html", {"tasks": tasks, "Status": Status}
     )
 
 
@@ -52,5 +50,5 @@ async def update_task_status(
             session.commit()
         tasks = session.query(Task).all()
     return templates.TemplateResponse(
-        "partials/task_list.html", {"request": request, "tasks": tasks, "Status": Status}
+        request, "partials/task_list.html", {"tasks": tasks, "Status": Status}
     )

@@ -13,9 +13,7 @@ templates = Jinja2Templates(directory="flowdesk/templates")
 async def list_projects(request: Request) -> HTMLResponse:
     with get_session() as session:
         projects = session.query(Project).all()
-    return templates.TemplateResponse(
-        "projects.html", {"request": request, "projects": projects}
-    )
+    return templates.TemplateResponse(request, "projects.html", {"projects": projects})
 
 
 @router.post("/", response_class=HTMLResponse)
@@ -30,6 +28,4 @@ async def create_project(request: Request) -> HTMLResponse:
         session.commit()
         session.refresh(project)
         projects = session.query(Project).all()
-    return templates.TemplateResponse(
-        "partials/project_list.html", {"request": request, "projects": projects}
-    )
+    return templates.TemplateResponse(request, "projects.html", {"projects": projects})
