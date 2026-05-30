@@ -1,14 +1,19 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Projects</h1>
-<form hx-post="/projects/" hx-target="#project-list" hx-swap="outerHTML">
-    <div class="grid">
-        <input type="text" name="name" placeholder="Project name" required>
-        <input type="text" name="description" placeholder="Description">
-        <button type="submit">Add Project</button>
-    </div>
-</form>
-<div id="project-list">
-    {% include "partials/project_list.html" %}
-</div>
+<article>
+    <h3>New project</h3>
+    <form hx-post="/projects/"
+          hx-target="#project-list"
+          hx-swap="outerHTML"
+          hx-on::after-request="this.reset()">
+        <div class="grid">
+            <input type="text" name="name" placeholder="Project name" required>
+            <input type="text" name="description" placeholder="Description (optional)">
+        </div>
+        <button type="submit">Add project</button>
+    </form>
+</article>
+
+{% include "partials/project_list.html" %}
 {% endblock %}

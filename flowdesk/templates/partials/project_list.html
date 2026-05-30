@@ -1,12 +1,27 @@
 <div id="project-list">
     {% if projects %}
     <table>
-        <thead><tr><th>Name</th><th>Description</th></tr></thead>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th></th>
+            </tr>
+        </thead>
         <tbody>
         {% for project in projects %}
         <tr>
             <td><a href="/tasks/?project_id={{ project.id }}">{{ project.name }}</a></td>
             <td>{{ project.description }}</td>
+            <td>
+                <button class="secondary"
+                        hx-delete="/projects/{{ project.id }}"
+                        hx-target="#project-list"
+                        hx-swap="outerHTML"
+                        hx-confirm="Delete '{{ project.name }}'?">
+                    Delete
+                </button>
+            </td>
         </tr>
         {% endfor %}
         </tbody>

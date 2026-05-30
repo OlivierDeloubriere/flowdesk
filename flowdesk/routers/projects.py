@@ -1,31 +1,41 @@
-from fastapi import APIRouter, Request
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
-from sqlmodel import select
+from sqlmodel import Session, select
 from flowdesk.database import get_session
 from flowdesk.models import Project
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 templates = Jinja2Templates(directory="flowdesk/templates")
 
+SessionDep = Annotated[Session, Depends(get_session)]
 
 @router.get("/", response_class=HTMLResponse)
-async def list_projects(request: Request) -> HTMLResponse:
-    with get_session() as session:
-        projects = session.exec(select(Project)).all()
+async def list_projects(request: Request, session: SessionDep) -> HTMLResponse:
+    projects = session.exec(select(Project)).all()
     return templates.TemplateResponse(request, "projects.html", {"projects": projects})
 
 
 @router.post("/", response_class=HTMLResponse)
-async def create_project(request: Request) -> HTMLResponse:
+async def create_project(request: Request, session: SessionDep) -> HTMLResponse:
     form = await request.form()
     project = Project(
         name=str(form["name"]),
         description=str(form.get("description", "")),
     )
-    with get_session() as session:
-        session.add(project)
+    session.add(project)
+    session.commit()
+    session.refresh(project)
+    projects = session.exec(select(Project)).all()
+    return templates.TemplateResponse(request, "partials/project_list.html", {"projects": projects})
+
+@router.delete("/{project_id}", response_class=HTMLResponse)
+async def delete_project(request: Request, session: SessionDep, project_id: int) -> HTMLResponse:
+    project = session.get(Project, project_id)
+    if project:
+        session.delete(project)
         session.commit()
-        session.refresh(project)
-        projects = session.exec(select(Project)).all()
-    return templates.TemplateResponse(request, "projects.html", {"projects": projects})
+    projects = session.exec(select(Project)).all()
+    return templates.TemplateResponse(request, "partials/project_list.html", {"projects": projects})
