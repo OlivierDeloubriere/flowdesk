@@ -11,23 +11,33 @@ templates = Jinja2Templates(directory="flowdesk/templates")
 
 
 @router.get("/", response_class=HTMLResponse)
-async def list_tasks(request: Request, project_id: int | None = None, session: Session = Depends(get_session)) -> HTMLResponse:
+async def list_tasks(
+    request: Request, 
+    project_id: int | None = None, 
+    session: Session = Depends(get_session)
+) -> HTMLResponse:
     from sqlmodel import select
     statement = select(Task)
     if project_id:
         statement = statement.where(Task.project_id == project_id)
     tasks = session.exec(statement).all()
-    return templates.TemplateResponse(request, "tasks.html", {"tasks": tasks, "Status": Status})
+    return templates.TemplateResponse(
+        request, 
+        "tasks.html", 
+        {"tasks": tasks, "Status": Status}
+    )
 
 
 @router.post("/", response_class=HTMLResponse)
-async def create_task(request: Request, session: Session = Depends(get_session)) -> HTMLResponse:
+async def create_task(
+    request: Request, session: Session = Depends(get_session)
+) -> HTMLResponse:
     form = await request.form()
     task = Task(
         title=str(form["title"]),
         description=str(form.get("description", "")),
         owner=str(form.get("owner", "")),
-        project_id=int(form["project_id"]) if form.get("project_id") else None,
+        project_id=int(str(form["project_id"])) if form.get("project_id") else None,
     )
     session.add(task)
     session.commit()

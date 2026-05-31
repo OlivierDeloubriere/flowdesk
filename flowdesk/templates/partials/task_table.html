@@ -1,0 +1,24 @@
+<div id="task-view">
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Owner</th>
+                <th>Priority</th>
+                <th>Due date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for task in tasks %}
+        <tr>
+            <td>{{ task.title }}</td>
+            <td>{{ task.owner }}</td>
+            <td>{{ task.priority.value }}</td>
+            <td>{{ task.due_date or "—" }}</td>
+            <td>{{ task.status.value.replace("_", " ").title() }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>

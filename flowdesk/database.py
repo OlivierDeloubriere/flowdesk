@@ -1,4 +1,5 @@
 from collections.abc import Generator
+
 from sqlmodel import Session, SQLModel, create_engine
 
 DATABASE_URL = "sqlite:///./flowdesk.db"

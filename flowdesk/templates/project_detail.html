@@ -20,16 +20,21 @@
     </div>
     <button type="submit">Add task</button>
 </form>
-<button type="button">Table</button>
-<button type="button">Kanban</button>
+<button type="button"
+        hx-get="/projects/{{ project.id }}/tasks?view=table"
+        hx-target="#task-view"
+        hx-swap="outerHTML">
+    Table
+</button>
+<button type="button"
+        hx-get="/projects/{{ project.id }}/tasks?view=kanban"
+        hx-target="#task-view"
+        hx-swap="outerHTML">
+    Kanban
+</button>
 
 <div id="task-view">
-    <h2>Tasks</h2>
-    <ul id="task-list">
-        {% for task in tasks %}
-        <li>{{ task.title }} - {{ task.owner }}</li>
-        {% endfor %}
-    </ul>
+    {% include "partials/task_table.html" %}
 </div>
 
 {% endblock %} 

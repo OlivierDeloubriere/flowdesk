@@ -1,0 +1,15 @@
+<div id="task-view">
+    <div class="grid">
+        {% for status in Status %}
+        <div>
+            <h3>{{ status.value.replace("_", " ").title() }}</h3>
+            {% for task in tasks if task.status == status %}
+            <article>
+                <strong>{{ task.title }}</strong><br>
+                <small>{{ task.owner }} — {{ task.priority.value }}</small>
+            </article>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
