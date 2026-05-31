@@ -1,11 +1,11 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from sqlmodel import Session, select
 from flowdesk.database import get_session
-from flowdesk.models import Project
+from flowdesk.models import Project, Task
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 templates = Jinja2Templates(directory="flowdesk/templates")
@@ -39,3 +39,11 @@ async def delete_project(request: Request, session: SessionDep, project_id: int)
         session.commit()
     projects = session.exec(select(Project)).all()
     return templates.TemplateResponse(request, "partials/project_list.html", {"projects": projects})
+
+@router.get("/{project_id}", response_class=HTMLResponse)
+async def get_project(request: Request, session: SessionDep, project_id: int) -> HTMLResponse:
+    project = session.get(Project, project_id)
+    tasks = session.exec(select(Task).where(Task.project_id == project_id)).all()
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    return templates.TemplateResponse(request, "project_detail.html", {"project": project, "tasks": tasks})

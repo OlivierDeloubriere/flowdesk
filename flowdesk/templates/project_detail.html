@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<p>DEBUG: template loaded</p>
+<h1>{{ project.name }}</h1>
+<p>{{ project.description }}</p>
+<form hx-post="/tasks/"
+      hx-target="#task-view"
+      hx-swap="outerHTML"
+      hx-on::after-request="this.reset()">
+    <input type="hidden" name="project_id" value="{{ project.id }}">
+    <div class="grid">
+        <input type="text" name="title" placeholder="Title" required>
+        <input type="text" name="owner" placeholder="Owner">
+        <select name="priority">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+        </select>
+        <input type="date" name="due_date" placeholder="Due Date">
+    </div>
+    <button type="submit">Add task</button>
+</form>
+<button type="button">Table</button>
+<button type="button">Kanban</button>
+
+<div id="task-view">
+    <h2>Tasks</h2>
+    <ul id="task-list">
+        {% for task in tasks %}
+        <li>{{ task.title }} - {{ task.owner }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+{% endblock %} 
